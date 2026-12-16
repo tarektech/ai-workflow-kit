@@ -79,7 +79,17 @@ grep -q "already exists" "$WORK/out.log" || fail "existing skill not skipped"
 [ -f "$O/setup-ai-workflow/SKILL.md" ] || fail "second named skill not installed"
 ok "--skill=A,B skips existing, installs the rest"
 
-# 7. Piped from curl: downloads the archive (served from a local tarball here)
+# 7. The version-bump skill: listed, installed whole (dot-folders too)
+quiet bash "$ROOT/install.sh" --list
+grep -q "setup-version-bump  - " "$WORK/out.log" || fail "--list missing setup-version-bump"
+V="$WORK/vb-skills"
+quiet bash "$ROOT/install.sh" --skill=setup-version-bump --skill-dir "$V"
+[ -f "$V/setup-version-bump/assets/templates/.github/workflows/version-check.yml" ] || fail "copied skill lost .github"
+[ ! -e "$V/setup-ai-workflow" ] || fail "--skill=setup-version-bump installed the wrong skill"
+grep -q "set up version bump enforcement" "$WORK/out.log" || fail "no next-step hint"
+ok "setup-version-bump skill installs whole"
+
+# 8. Piped from curl: downloads the archive (served from a local tarball here)
 mkdir -p "$WORK/archive"
 tar -czf "$WORK/archive/kit.tar.gz" -C "$(dirname "$ROOT")" \
   --exclude .git "$(basename "$ROOT")"
@@ -88,9 +98,10 @@ C="$WORK/curl-project"; mkdir -p "$C"
 if ! { [ -f "$C/AGENTS.md" ] && [ -L "$C/.claude/skills" ]; }; then fail "piped install did not install templates"; fi
 (AIWK_ARCHIVE_URL="file://$WORK/archive/kit.tar.gz" quiet bash -s -- --skill --skill-dir "$WORK/curl-skills" < "$ROOT/install.sh")
 [ -f "$WORK/curl-skills/setup-ai-workflow/scripts/install.sh" ] || fail "piped skill install failed"
+[ -f "$WORK/curl-skills/setup-version-bump/assets/templates/.github/workflows/version-check.yml" ] || fail "piped skill lost .github"
 ok "piped install (project + skill)"
 
-# 8. Bad arguments fail
+# 9. Bad arguments fail
 if bash "$ROOT/install.sh" --nope >/dev/null 2>&1; then fail "unknown option accepted"; fi
 if bash "$ROOT/install.sh" --skill=nope --skill-dir "$WORK/x" >/dev/null 2>&1; then fail "unknown skill accepted"; fi
 if bash "$ROOT/install.sh" --skill= >/dev/null 2>&1; then fail "empty --skill= accepted"; fi
