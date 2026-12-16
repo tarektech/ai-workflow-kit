@@ -19,9 +19,14 @@ Every change should keep these true:
 | What lands in a user's project | `skills/setup-ai-workflow/assets/templates/` |
 | How the agent sets up a project | `skills/setup-ai-workflow/SKILL.md` |
 | How templates are copied | `skills/setup-ai-workflow/scripts/install.sh` |
+| What lands in a Node project for version bumps | `skills/setup-version-bump/assets/templates/` (extracted verbatim from the source guide; projects customize their copy, not this one) |
+| How the agent sets up version bumps | `skills/setup-version-bump/SKILL.md` |
+| How the version-bump files are copied | `skills/setup-version-bump/scripts/install.sh` |
 | The entry point and the skill install | `install.sh` |
 
 If you add, rename or remove a template, update the tree in `README.md` and the list in `SKILL.md`. If you add or rename a task skill, update the command table in `templates/AGENTS.md` and `templates/docs/workflow.md` too.
+
+To add a skill, create a folder in `skills/` with a `SKILL.md` whose `name:` matches the folder and whose `description:` is a single line (`install.sh --list` reads only that line). Add a check for it to the tests and a row to the skills table in `README.md`.
 
 ## Development setup
 
@@ -43,15 +48,21 @@ mkdir -p /tmp/demo && ./install.sh /tmp/demo
 
 ## Tests
 
-Run both before opening a pull request. CI runs the same checks on Linux and macOS.
+Run these before opening a pull request. CI runs the same checks on Linux and macOS.
 
 ```bash
 bash tests/smoke.sh
 ```
 
 ```bash
-shellcheck install.sh tests/smoke.sh skills/setup-ai-workflow/scripts/install.sh
+bash tests/version-bump.sh
 ```
+
+```bash
+shellcheck install.sh tests/*.sh skills/*/scripts/*.sh
+```
+
+`tests/smoke.sh` needs real symlinks, so it fails in Git Bash on Windows unless symlinks are enabled (Developer Mode and `MSYS=winsymlinks:nativestrict`), and its piped-install check needs Linux or macOS. CI covers both. `tests/version-bump.sh` needs Node.js 18 or later.
 
 Shell scripts must work with bash 3.2 (the macOS default): no associative arrays, `mapfile` or `${var,,}`. Add a check to `tests/smoke.sh` for any new installer behavior.
 
