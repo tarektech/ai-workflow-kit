@@ -1,0 +1,32 @@
+name: version-check
+
+on:
+  pull_request:
+    branches: [dev, main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  version-check:
+    name: version-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # merge-base needs full history
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Skipped via no-version-bump label
+        if: contains(github.event.pull_request.labels.*.name, 'no-version-bump')
+        run: echo "::notice::version-check skipped by 'no-version-bump' label"
+
+      - name: Check version bump
+        if: ${{ !contains(github.event.pull_request.labels.*.name, 'no-version-bump') }}
+        env:
+          VERSION_BASE_REF: origin/${{ github.base_ref }}
+        run: node scripts/check-version-bump.mjs

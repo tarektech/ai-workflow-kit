@@ -1,0 +1,56 @@
+---
+description: Require package.json semver bump when shipping releasable code changes
+globs: package.json
+alwaysApply: false
+---
+
+# App version bumps
+
+Single source of truth: `package.json` → `"version"` (lockfile root is updated by `version:bump`).
+
+## Semver levels (not “always +1”)
+
+| Level | Rule | Example |
+|-------|------|---------|
+| **patch** | z + 1 | `1.0.6` → `1.0.7` |
+| **minor** | y + 1, z → 0 | `1.0.6` → `1.1.0` |
+| **major** | x + 1, y/z → 0 | `1.0.6` → `2.0.0` |
+
+- Bug fix → `npm run version:bump -- patch`
+- Feature → `npm run version:bump -- minor`
+- Breaking change → `npm run version:bump -- major`
+
+Preview without writing: `node scripts/bump-version.mjs patch --dry-run` (or `VERSION_DRY_RUN=1`). Avoid `npm run version:bump -- patch --dry-run`: PowerShell strips `--`, so npm eats `--dry-run` and the bump is real.
+
+## Always show release type + before / after
+
+Before pushing or finishing release work:
+
+```bash
+npm run version:show   # alias: version:type
+```
+
+Prints **release type** (patch/minor/major + reasons), **before/after** versions, and the recommended bump command.
+
+Every `version:check` and `version:bump` also prints release type; bump warns if your level ≠ suggested type.
+
+## Workflow
+
+1. Implement change in `src/` / `convex/` / etc.
+2. `npm run version:show` — confirm current vs `origin/dev` base
+3. `npm run version:bump -- <patch|minor|major>` — updates `package.json` + `package-lock.json` with a before/after notice
+4. `npm run version:check` — fails if releasable diff exists but version ≤ base; suggests all three bump commands with previews
+5. Commit version files with the feature
+
+Override base ref: `VERSION_BASE_REF=origin/main npm run version:show`
+## Enforcement
+
+| Layer | What | Bypass |
+|-------|------|--------|
+| **CI** (`.github/workflows/version-check.yml`) | Runs on PRs to `dev`/`main` against the PR's base branch; required status check `version-check` | PR label `no-version-bump` |
+| **pre-push hook** (`simple-git-hooks`, installed by `npm install` via `prepare`) | Fetches `origin/dev`, runs `version:check` | `SKIP_VERSION_CHECK=1 git push` or `git push --no-verify` |
+| **Branch protection** on `dev`/`main` | PR required + `version-check` must pass | — |
+
+- Check compares the **committed** version (`HEAD:package.json`) — an uncommitted bump doesn't count.
+- In CI (`CI` set), a missing base fails instead of skipping; `SKIP_VERSION_CHECK` is ignored.
+- Two PRs bumping to the same version: after the first merges, rebase the second and bump again.
