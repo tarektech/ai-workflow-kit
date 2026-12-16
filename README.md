@@ -1,5 +1,8 @@
 # ai-workflow-kit
 
+[![skills.sh installs](https://shieldcn.dev/skills/installs/tarektech/ai-workflow-kit/setup-ai-workflow.svg)](https://www.skills.sh/tarektech/ai-workflow-kit/setup-ai-workflow)
+[![latest release](https://img.shields.io/github/v/release/tarektech/ai-workflow-kit)](https://github.com/tarektech/ai-workflow-kit/releases)
+
 A tool-agnostic, AI-assisted engineering workflow that works the same way in **Claude Code** and **Cursor**.
 
 You write the rules once, in `AGENTS.md` and `docs/`. Every agent reads the same files and runs the same five task skills: plan → groom → implement → review → finalize. A human approves the plan and reviews the result before anything is merged.
@@ -98,6 +101,24 @@ To install the templates into the current directory instead, drop `--skill`. Set
 ### Safe to re-run
 
 The installer never overwrites anything. Files that already exist are listed as skipped, and an existing `.claude/skills` folder is left alone with a warning. If you already have an `AGENTS.md` or `CLAUDE.md`, merge by hand, or let the skill propose a merge for you to approve.
+
+### Updating
+
+If you installed with `npx skills`, see what changed, then update:
+
+```bash
+npx skills check
+```
+
+```bash
+npx skills update -g
+```
+
+Use `-p` instead of `-g` for a skill installed into the current project. `npx skills` installs from `main`. To stay on a release instead, add a tag, for example `npx skills add tarektech/ai-workflow-kit@v0.1.1 -g`. See [releases](https://github.com/tarektech/ai-workflow-kit/releases) for what changed in each version.
+
+If you installed with `./install.sh --skill` or `curl`, the installer skips the existing skill folder, so remove `~/.claude/skills/setup-ai-workflow` (or the folder under your `--skill-dir`) first and install again. With `--link`, `git pull` in your clone is enough.
+
+Updating the skill does not change projects you already set up: their `AGENTS.md`, `docs/` and `.agents/skills/` stay as they are.
 
 ## Daily use
 
