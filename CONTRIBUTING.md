@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve ai-workflow-kit. Issues and pull requests are welcome.
+Thanks for helping improve engineering-workflow-kit. Issues and pull requests are welcome.
 
 ## Principles
 
@@ -31,11 +31,11 @@ To add a skill, create a folder in `skills/` with a `SKILL.md` whose `name:` mat
 ## Development setup
 
 ```bash
-git clone https://github.com/tarektech/ai-workflow-kit.git
+git clone https://github.com/tarektech/engineering-workflow-kit.git
 ```
 
 ```bash
-cd ai-workflow-kit && ./install.sh --skill --link
+cd engineering-workflow-kit && ./install.sh --skill --link
 ```
 
 `--link` symlinks the installed skill to your clone, so your edits apply right away. If you already have the skill installed, remove `~/.claude/skills/setup-ai-workflow` first.

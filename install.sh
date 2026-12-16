@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# ai-workflow-kit installer. Never overwrites existing files.
+# engineering-workflow-kit installer. Never overwrites existing files.
 # Run ./install.sh --help for usage.
 set -euo pipefail
 
-REPO="tarektech/ai-workflow-kit"
+REPO="tarektech/engineering-workflow-kit"
 REF="${AIWK_REF:-main}"
 ARCHIVE_URL="${AIWK_ARCHIVE_URL:-https://github.com/$REPO/archive/$REF.tar.gz}"
 SETUP_SKILL="setup-ai-workflow"   # holds the project templates
