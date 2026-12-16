@@ -180,13 +180,16 @@ ok "hook install is a silent no-op in CI"
 # SKILL.md keeps the instructions that prevent data loss and a silently disabled gate
 SK="$ROOT/skills/setup-version-bump/SKILL.md"
 skill_says() { grep -qF -- "$1" "$SK" || fail "SKILL.md lacks: $1 ($2)"; }
-skill_says '`.git/hooks/` that does not end in `.sample`' "detect plain hooks"
-skill_says 'do not run `npx simple-git-hooks`' "it deletes hooks it does not manage"
-skill_says 'git ls-remote --symref origin HEAD' "base branch fallback"
-skill_says 'must not print `skip (`' "verify the gate itself, not version-show"
-skill_says 'git ls-files <prefix>' "releasable prefixes match files"
-skill_says 'Commit the setup first' "scratch branch must not take the package.json merge"
-skill_says 'what was actually installed' "agent rules state only installed facts"
+# shellcheck disable=SC2016  # the backticks are literal Markdown
+{
+  skill_says '`.git/hooks/` that does not end in `.sample`' "detect plain hooks"
+  skill_says 'do not run `npx simple-git-hooks`' "it deletes hooks it does not manage"
+  skill_says 'git ls-remote --symref origin HEAD' "base branch fallback"
+  skill_says 'must not print `skip (`' "verify the gate itself, not version-show"
+  skill_says 'git ls-files <prefix>' "releasable prefixes match files"
+  skill_says 'Commit the setup first' "scratch branch must not take the package.json merge"
+  skill_says 'what was actually installed' "agent rules state only installed facts"
+}
 ok "SKILL.md keeps its safety instructions"
 
 echo "All $pass checks passed."
