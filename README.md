@@ -60,6 +60,14 @@ npx skills add tarektech/ai-workflow-kit -g
 
 `-g` installs it for your user. Leave it out to install into the current project only. Add `-a cursor` or `-a claude-code` to choose the agent instead of being asked.
 
+The repository can hold more than one skill (each folder in `skills/` is one). When there are several, `npx skills add` asks which to install. To skip the question:
+
+```bash
+npx skills add tarektech/ai-workflow-kit -g --skill setup-ai-workflow   # only this one
+npx skills add tarektech/ai-workflow-kit -g --skill '*'                 # all of them
+npx skills add tarektech/ai-workflow-kit --list                         # see what is available
+```
+
 Or install from a clone:
 
 ```bash
@@ -70,7 +78,14 @@ git clone https://github.com/tarektech/ai-workflow-kit.git
 cd ai-workflow-kit && ./install.sh --skill
 ```
 
-This copies the skill to `~/.claude/skills/setup-ai-workflow`. Claude Code reads that folder, and Cursor 2.4 or later also discovers skills there. To install somewhere else, pass `--skill-dir`, for example `./install.sh --skill --skill-dir ~/.cursor/skills`.
+This copies every skill in `skills/` to `~/.claude/skills/`, for example `~/.claude/skills/setup-ai-workflow`. Claude Code reads that folder, and Cursor 2.4 or later also discovers skills there. To install somewhere else, pass `--skill-dir`, for example `./install.sh --skill --skill-dir ~/.cursor/skills`.
+
+To install only some skills, name them, separated by commas. `--list` shows the names:
+
+```bash
+./install.sh --list
+./install.sh --skill=setup-ai-workflow
+```
 
 Then open any project in Claude Code or Cursor and say:
 
@@ -96,7 +111,7 @@ The installer can download the kit by itself:
 curl -fsSL https://raw.githubusercontent.com/tarektech/ai-workflow-kit/main/install.sh | bash -s -- --skill
 ```
 
-To install the templates into the current directory instead, drop `--skill`. Set `AIWK_REF` to a tag (for example `AIWK_REF=v0.1.0`) to pin a version. As with any piped script, read [`install.sh`](install.sh) first.
+This installs every skill. Use `--skill=NAME[,NAME...]` to choose. To install the templates into the current directory instead, drop `--skill`. Set `AIWK_REF` to a tag (for example `AIWK_REF=v0.1.0`) to pin a version. As with any piped script, read [`install.sh`](install.sh) first.
 
 ### Safe to re-run
 
@@ -160,7 +175,8 @@ The installer needs `bash`. Installing without a clone also needs `curl` and `ta
 ## Repository layout
 
 ```
-install.sh                         installer (templates into a project, or the skill for your user)
+install.sh                         installer (templates into a project, or the skills for your user)
+skills/                            one folder per installable skill
 skills/setup-ai-workflow/
   SKILL.md                         the setup skill your agent follows
   scripts/install.sh               the non-overwriting template copier
