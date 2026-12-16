@@ -12,9 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 - README: reorganized around the kit's skills: one Install section for every skill, then one section per skill, with an installs badge for each.
-
-### Fixed
-- README: links, badges and install commands use the renamed repository `tarektech/engineering-workflow-kit`.
+- Repository renamed from `tarektech/ai-workflow-kit` to `tarektech/engineering-workflow-kit`. Links, badges and install commands in `README.md`, `CONTRIBUTING.md` and `install.sh` use the new name. GitHub redirects the old one.
 
 ## [0.1.1] - 2026-12-16
 
@@ -35,6 +33,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - The template installer no longer joins its first `.gitignore` entry onto the last line when the existing `.gitignore` has no trailing newline.
 
-[Unreleased]: https://github.com/tarektech/ai-workflow-kit/compare/v0.1.1...HEAD
-[0.1.1]: https://github.com/tarektech/ai-workflow-kit/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/tarektech/ai-workflow-kit/releases/tag/v0.1.0
+[Unreleased]: https://github.com/tarektech/engineering-workflow-kit/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/tarektech/engineering-workflow-kit/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/tarektech/engineering-workflow-kit/releases/tag/v0.1.0
