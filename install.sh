@@ -135,3 +135,8 @@ case " $selected " in
     echo
     echo "Next: open a project in Claude Code or Cursor and say \"set up the AI workflow\"." ;;
 esac
+case " $selected " in
+  *" setup-version-bump "*)
+    echo
+    echo "Next: open a Node project in Claude Code or Cursor and say \"set up version bump enforcement\"." ;;
+esac

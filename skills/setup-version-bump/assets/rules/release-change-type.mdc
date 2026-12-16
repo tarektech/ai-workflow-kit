@@ -1,0 +1,24 @@
+---
+description: State release type (patch/minor/major) whenever shipping or summarizing code changes
+alwaysApply: true
+---
+
+# Release change type (every task)
+
+When you change **releasable** code (`src/`, `convex/`, `public/`, product `scripts/`) or finish a fix/feature, always include this block in your reply:
+
+```
+Release type: PATCH | MINOR | MAJOR
+Why: <one line>
+Version: <before> → <after> (run `npm run version:show` or `npm run version:bump -- <level>` if not bumped yet)
+```
+
+| Type | When |
+|------|------|
+| **PATCH** | Bug fix, regression, copy/style, refactor, deps (no new user capability) |
+| **MINOR** | New page/route, feature, additive API/Convex, backward-compatible behavior |
+| **MAJOR** | Breaking API, auth/OAuth/MCP contract, removed routes, incompatible schema/data |
+
+Use `npm run version:show` for an automated suggestion from commits + diff vs `origin/dev`. Bump with `npm run version:bump -- patch|minor|major` — mismatch warns if level ≠ suggestion.
+
+Do not skip this block for “small” fixes; patch is still a release type.

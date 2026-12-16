@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 - README: installs badge, and how to update or pin the skill.
 - `install.sh` supports several skills: `--skill` installs every skill in `skills/`, `--skill=NAME[,NAME...]` installs only those, and `--list` shows what is available. README documents picking skills with `npx skills add --skill`.
+- `setup-version-bump` skill: adds semver bump enforcement to a Node project: version scripts (`version:show`, `version:bump`, `version:check`), a pre-push hook, a `version-check` GitHub Actions gate and agent rules. Its copier never overwrites and leaves `package.json` to the agent, with your approval.
 
 ## [0.1.1] - 2026-12-16
 

@@ -7,6 +7,13 @@ A tool-agnostic, AI-assisted engineering workflow that works the same way in **C
 
 You write the rules once, in `AGENTS.md` and `docs/`. Every agent reads the same files and runs the same five task skills: plan → groom → implement → review → finalize. A human approves the plan and reviews the result before anything is merged.
 
+## Skills in this kit
+
+| Skill | What it sets up |
+|---|---|
+| `setup-ai-workflow` | The four-stage AI workflow below: `AGENTS.md`, `docs/` and the five task skills |
+| `setup-version-bump` | Semver bump enforcement for Node projects: see [Version-bump enforcement](#version-bump-enforcement) |
+
 ## The four stages
 
 | Stage | What it is | Where it lives |
@@ -131,7 +138,7 @@ npx skills update -g
 
 Use `-p` instead of `-g` for a skill installed into the current project. `npx skills` installs from `main`. To stay on a release instead, add a tag, for example `npx skills add tarektech/ai-workflow-kit@v0.1.1 -g`. See [releases](https://github.com/tarektech/ai-workflow-kit/releases) for what changed in each version.
 
-If you installed with `./install.sh --skill` or `curl`, the installer skips the existing skill folder, so remove `~/.claude/skills/setup-ai-workflow` (or the folder under your `--skill-dir`) first and install again. With `--link`, `git pull` in your clone is enough.
+If you installed with `./install.sh --skill` or `curl`, the installer skips the existing skill folder, so remove the skill's folder, for example `~/.claude/skills/setup-ai-workflow` (or the folder under your `--skill-dir`), first and install again. With `--link`, `git pull` in your clone is enough.
 
 Updating the skill does not change projects you already set up: their `AGENTS.md`, `docs/` and `.agents/skills/` stay as they are.
 
@@ -162,6 +169,41 @@ Ask in both Claude Code and Cursor:
 
 If a tool does not list them, use the command table ("run plan-task") and update Cursor to 2.4 or later.
 
+## Version-bump enforcement
+
+The `setup-version-bump` skill makes a Node project follow one rule: if a branch changes releasable files (for example `src/`), the committed `package.json` version must be higher than on the base branch. It also suggests patch, minor or major from your commit messages and the diff.
+
+| Layer | What it does | Bypass |
+|---|---|---|
+| pre-push hook | Fetches the base branch and runs the check. Local feedback only | `SKIP_VERSION_CHECK=1 git push` or `git push --no-verify` |
+| CI (`.github/workflows/version-check.yml`) | Runs the check on pull requests against their base branch | PR label `no-version-bump` |
+| Branch protection (GitHub settings) | Requires `version-check` to pass. This is the real enforcement | none |
+
+Install the skill, then open a Node project and say "set up version bump enforcement":
+
+```bash
+npx skills add tarektech/ai-workflow-kit -g --skill setup-version-bump
+```
+
+```bash
+./install.sh --skill=setup-version-bump
+```
+
+The agent detects your base branch, releasable folders, package manager and existing git hooks, copies the scripts, and asks before it changes `package.json`, installs `simple-git-hooks` or touches GitHub.
+
+To copy the files without the agent, run `bash skills/setup-version-bump/scripts/install.sh /path/to/project`, then merge the `package.json` block and customize the base ref and releasable paths by hand, as [`SKILL.md`](skills/setup-version-bump/SKILL.md) describes.
+
+Daily use in the project:
+
+```bash
+npm run version:show                           # current vs base version, suggested release type
+npm run version:bump -- patch                  # or minor, major; updates package.json and package-lock.json
+node scripts/bump-version.mjs patch --dry-run  # preview only
+npm run version:check                          # the same check CI runs
+```
+
+Needs Node.js 18 or later and `package.json` at the repository root.
+
 ## Compatibility
 
 | Tool | How it picks up the workflow |
@@ -181,7 +223,13 @@ skills/setup-ai-workflow/
   SKILL.md                         the setup skill your agent follows
   scripts/install.sh               the non-overwriting template copier
   assets/templates/                everything that lands in your project
+skills/setup-version-bump/
+  SKILL.md                         the version-bump setup skill
+  scripts/install.sh               copies the scripts and workflow into a Node project
+  assets/templates/                scripts/*.mjs and .github/workflows/version-check.yml
+  assets/rules/                    agent rules, merged into AGENTS.md by the skill
 tests/smoke.sh                     end-to-end installer tests
+tests/version-bump.sh              copier and version-bump script tests
 ```
 
 ## Contributing
