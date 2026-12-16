@@ -1,65 +1,23 @@
 # ai-workflow-kit
 
-[![skills.sh installs](https://shieldcn.dev/skills/installs/tarektech/ai-workflow-kit/setup-ai-workflow.svg)](https://www.skills.sh/tarektech/ai-workflow-kit/setup-ai-workflow)
+[![setup-ai-workflow installs](https://shieldcn.dev/skills/installs/tarektech/ai-workflow-kit/setup-ai-workflow.svg)](https://www.skills.sh/tarektech/ai-workflow-kit/setup-ai-workflow)
+[![setup-version-bump installs](https://shieldcn.dev/skills/installs/tarektech/ai-workflow-kit/setup-version-bump.svg)](https://www.skills.sh/tarektech/ai-workflow-kit/setup-version-bump)
 [![latest release](https://img.shields.io/github/v/release/tarektech/ai-workflow-kit)](https://github.com/tarektech/ai-workflow-kit/releases)
 
-A tool-agnostic, AI-assisted engineering workflow that works the same way in **Claude Code** and **Cursor**.
-
-You write the rules once, in `AGENTS.md` and `docs/`. Every agent reads the same files and runs the same five task skills: plan → groom → implement → review → finalize. A human approves the plan and reviews the result before anything is merged.
+A set of agent skills that set up engineering workflows in your projects. They work the same way in **Claude Code** and **Cursor**. Install them once, then ask your agent to run the one you need.
 
 ## Skills in this kit
 
 | Skill | What it sets up |
 |---|---|
-| `setup-ai-workflow` | The four-stage AI workflow below: `AGENTS.md`, `docs/` and the five task skills |
-| `setup-version-bump` | Semver bump enforcement for Node projects: see [Version-bump enforcement](#version-bump-enforcement) |
+| [`setup-ai-workflow`](#ai-assisted-workflow) | The four-stage AI workflow: `AGENTS.md`, `docs/` and the five task skills |
+| [`setup-version-bump`](#version-bump-enforcement) | Semver bump enforcement for Node projects |
 
-## The four stages
+## Install
 
-| Stage | What it is | Where it lives |
-|---|---|---|
-| **01 Planning** | Written project knowledge: architecture, guidelines, conventions, testing, decisions | `docs/` |
-| **02 Rules + Skills** | Rules for every agent, plus the task skills | `AGENTS.md`, `.agents/skills/` |
-| **03 Daily Work** | A fixed pipeline for every task | `plan-task` → `groom-task` → `implement-task` → `code-review-task` → `finalize-task` |
-| **04 Own It** | A human checklist to complete before merging | `docs/review-checklist.md` |
+### With npx skills (recommended)
 
-## What gets installed in your project
-
-```
-AGENTS.md                              rules for all tools (source of truth)
-CLAUDE.md                              one line: @AGENTS.md
-docs/
-  architecture.md                      purpose, stack, modules, boundaries, data flow
-  engineering-guidelines.md            errors, logging, dependencies, security
-  conventions.md                       naming, structure, commits, PRs, merging
-  testing.md                           test/lint commands, what "passing" means
-  workflow.md                          the daily pipeline, with an example
-  review-checklist.md                  Stage 04: the human sign-off
-  decisions/0001-adopt-ai-assisted-workflow.md
-.agents/skills/
-  plan-task/SKILL.md                   writes plans/<task>.md, then stops for approval
-  groom-task/SKILL.md                  splits the plan into small steps with success conditions
-  implement-task/SKILL.md              one step at a time, tests and lint after each
-  code-review-task/SKILL.md            reviews the diff against plan, docs and rules
-  finalize-task/SKILL.md               opens the PR; merges only with explicit approval
-.claude/skills -> ../.agents/skills    symlink so Claude Code finds the same skills
-```
-
-The installer also adds `CLAUDE.local.md` and `.claude/settings.local.json` to `.gitignore`.
-
-## How it stays tool-agnostic
-
-- **`AGENTS.md` is the single source of truth.** `CLAUDE.md` only imports it with `@AGENTS.md`, so Claude Code and Cursor read identical rules.
-- **Skills live in `.agents/skills/`.** `.claude/skills` is a symlink to that folder, so there is one copy to edit. If symlinks are not available (for example on some Windows setups), the installer copies the folder instead and tells you to re-copy after editing.
-- **A command table is the fallback.** `AGENTS.md` maps each command (`plan-task`, `groom-task`, ...) to its `SKILL.md`. If a tool does not discover skills, saying "run plan-task" still works, because the agent opens the file listed in the table.
-
-## Quick start
-
-There are two ways to use the kit. Pick one.
-
-### Option A: let your agent set it up (recommended)
-
-Install the `setup-ai-workflow` skill once for your user. The quickest way is the [`skills`](https://skills.sh) CLI (needs Node.js):
+Install the skills once for your user. The quickest way is the [`skills`](https://skills.sh) CLI (needs Node.js):
 
 ```bash
 npx skills add tarektech/ai-workflow-kit -g
@@ -75,7 +33,13 @@ npx skills add tarektech/ai-workflow-kit -g --skill '*'                 # all of
 npx skills add tarektech/ai-workflow-kit --list                         # see what is available
 ```
 
-Or install from a clone:
+For example, to install only the version-bump skill:
+
+```bash
+npx skills add tarektech/ai-workflow-kit -g --skill setup-version-bump
+```
+
+### From a clone
 
 ```bash
 git clone https://github.com/tarektech/ai-workflow-kit.git
@@ -92,23 +56,8 @@ To install only some skills, name them, separated by commas. `--list` shows the 
 ```bash
 ./install.sh --list
 ./install.sh --skill=setup-ai-workflow
+./install.sh --skill=setup-version-bump
 ```
-
-Then open any project in Claude Code or Cursor and say:
-
-> set up the AI workflow
-
-The agent detects whether the project is new or existing, confirms what it found with you, installs the templates, fills in `docs/` and `AGENTS.md` from your codebase (marking anything it cannot verify as `TODO: confirm`), and gives you a final report. It does not touch application code.
-
-### Option B: just copy the templates
-
-From a clone, point the installer at your project:
-
-```bash
-./install.sh /path/to/your/project
-```
-
-Then replace the `TODO` placeholders in `AGENTS.md` and `docs/` yourself.
 
 ### Without cloning
 
@@ -140,9 +89,70 @@ Use `-p` instead of `-g` for a skill installed into the current project. `npx sk
 
 If you installed with `./install.sh --skill` or `curl`, the installer skips the existing skill folder, so remove the skill's folder, for example `~/.claude/skills/setup-ai-workflow` (or the folder under your `--skill-dir`), first and install again. With `--link`, `git pull` in your clone is enough.
 
-Updating the skill does not change projects you already set up: their `AGENTS.md`, `docs/` and `.agents/skills/` stay as they are.
+Updating a skill does not change projects you already set up. The files it installed there stay as they are.
 
-## Daily use
+## AI-assisted workflow
+
+The `setup-ai-workflow` skill sets up a tool-agnostic, AI-assisted engineering workflow.
+
+You write the rules once, in `AGENTS.md` and `docs/`. Every agent reads the same files and runs the same five task skills: plan → groom → implement → review → finalize. A human approves the plan and reviews the result before anything is merged.
+
+### The four stages
+
+| Stage | What it is | Where it lives |
+|---|---|---|
+| **01 Planning** | Written project knowledge: architecture, guidelines, conventions, testing, decisions | `docs/` |
+| **02 Rules + Skills** | Rules for every agent, plus the task skills | `AGENTS.md`, `.agents/skills/` |
+| **03 Daily Work** | A fixed pipeline for every task | `plan-task` → `groom-task` → `implement-task` → `code-review-task` → `finalize-task` |
+| **04 Own It** | A human checklist to complete before merging | `docs/review-checklist.md` |
+
+### Set it up
+
+With the skill installed, open any project in Claude Code or Cursor and say:
+
+> set up the AI workflow
+
+The agent detects whether the project is new or existing, confirms what it found with you, installs the templates, fills in `docs/` and `AGENTS.md` from your codebase (marking anything it cannot verify as `TODO: confirm`), and gives you a final report. It does not touch application code.
+
+To copy the templates without the agent, point the installer at your project from a clone:
+
+```bash
+./install.sh /path/to/your/project
+```
+
+Then replace the `TODO` placeholders in `AGENTS.md` and `docs/` yourself.
+
+### What gets installed in your project
+
+```
+AGENTS.md                              rules for all tools (source of truth)
+CLAUDE.md                              one line: @AGENTS.md
+docs/
+  architecture.md                      purpose, stack, modules, boundaries, data flow
+  engineering-guidelines.md            errors, logging, dependencies, security
+  conventions.md                       naming, structure, commits, PRs, merging
+  testing.md                           test/lint commands, what "passing" means
+  workflow.md                          the daily pipeline, with an example
+  review-checklist.md                  Stage 04: the human sign-off
+  decisions/0001-adopt-ai-assisted-workflow.md
+.agents/skills/
+  plan-task/SKILL.md                   writes plans/<task>.md, then stops for approval
+  groom-task/SKILL.md                  splits the plan into small steps with success conditions
+  implement-task/SKILL.md              one step at a time, tests and lint after each
+  code-review-task/SKILL.md            reviews the diff against plan, docs and rules
+  finalize-task/SKILL.md               opens the PR; merges only with explicit approval
+.claude/skills -> ../.agents/skills    symlink so Claude Code finds the same skills
+```
+
+The installer also adds `CLAUDE.local.md` and `.claude/settings.local.json` to `.gitignore`.
+
+### How it stays tool-agnostic
+
+- **`AGENTS.md` is the single source of truth.** `CLAUDE.md` only imports it with `@AGENTS.md`, so Claude Code and Cursor read identical rules.
+- **Skills live in `.agents/skills/`.** `.claude/skills` is a symlink to that folder, so there is one copy to edit. If symlinks are not available (for example on some Windows setups), the installer copies the folder instead and tells you to re-copy after editing.
+- **A command table is the fallback.** `AGENTS.md` maps each command (`plan-task`, `groom-task`, ...) to its `SKILL.md`. If a tool does not discover skills, saying "run plan-task" still works, because the agent opens the file listed in the table.
+
+### Daily use
 
 Say the command in chat. Tools that discover skills may also offer them as `/plan-task` and so on.
 
@@ -161,7 +171,7 @@ Example:
 plan-task: add CSV export to reports
 ```
 
-## Check that your tool sees the skills
+### Check that your tool sees the skills
 
 Ask in both Claude Code and Cursor:
 
@@ -173,27 +183,25 @@ If a tool does not list them, use the command table ("run plan-task") and update
 
 The `setup-version-bump` skill makes a Node project follow one rule: if a branch changes releasable files (for example `src/`), the committed `package.json` version must be higher than on the base branch. It also suggests patch, minor or major from your commit messages and the diff.
 
+### How it is enforced
+
 | Layer | What it does | Bypass |
 |---|---|---|
 | pre-push hook | Fetches the base branch and runs the check. Local feedback only | `SKIP_VERSION_CHECK=1 git push` or `git push --no-verify` |
 | CI (`.github/workflows/version-check.yml`) | Runs the check on pull requests against their base branch | PR label `no-version-bump` |
 | Branch protection (GitHub settings) | Requires `version-check` to pass. This is the real enforcement | none |
 
-Install the skill, then open a Node project and say "set up version bump enforcement":
+### Set it up
 
-```bash
-npx skills add tarektech/ai-workflow-kit -g --skill setup-version-bump
-```
-
-```bash
-./install.sh --skill=setup-version-bump
-```
+With the skill installed (see [Install](#install)), open a Node project and say "set up version bump enforcement".
 
 The agent detects your base branch, releasable folders, package manager and existing git hooks, copies the scripts, and asks before it changes `package.json`, installs `simple-git-hooks` or touches GitHub.
 
 To copy the files without the agent, run `bash skills/setup-version-bump/scripts/install.sh /path/to/project`, then merge the `package.json` block and customize the base ref and releasable paths by hand, as [`SKILL.md`](skills/setup-version-bump/SKILL.md) describes.
 
-Daily use in the project:
+### Daily use
+
+In the project:
 
 ```bash
 npm run version:show                           # current vs base version, suggested release type
@@ -212,7 +220,7 @@ Needs Node.js 18 or later and `package.json` at the repository root.
 | Cursor 2.4+ | `AGENTS.md`; skills via `.agents/skills` or `.claude/skills`, with the command table as fallback |
 | Other agents that read `AGENTS.md` | Rules from `AGENTS.md`; skills via the command table |
 
-The installer needs `bash`. Installing without a clone also needs `curl` and `tar`. It runs on Linux, macOS (including the default bash 3.2) and Git Bash on Windows. Installing with `npx skills add` needs Node.js instead; the skill still runs its bundled `scripts/install.sh` with `bash`.
+The installer needs `bash`. Installing without a clone also needs `curl` and `tar`. It runs on Linux, macOS (including the default bash 3.2) and Git Bash on Windows. Installing with `npx skills add` needs Node.js instead; the skill still runs its bundled `scripts/install.sh` with `bash`. `setup-version-bump` needs Node.js 18 or later in the project it sets up.
 
 ## Repository layout
 
