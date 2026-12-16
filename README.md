@@ -1,8 +1,8 @@
-# ai-workflow-kit
+# engineering-workflow-kit
 
-[![setup-ai-workflow installs](https://shieldcn.dev/skills/installs/tarektech/ai-workflow-kit/setup-ai-workflow.svg?label=setup-ai-workflow)](https://www.skills.sh/tarektech/ai-workflow-kit/setup-ai-workflow)
-[![setup-version-bump installs](https://shieldcn.dev/skills/installs/tarektech/ai-workflow-kit/setup-version-bump.svg?label=setup-version-bump)](https://www.skills.sh/tarektech/ai-workflow-kit/setup-version-bump)
-[![latest release](https://img.shields.io/github/v/release/tarektech/ai-workflow-kit)](https://github.com/tarektech/ai-workflow-kit/releases)
+[![setup-ai-workflow installs](https://shieldcn.dev/skills/installs/tarektech/engineering-workflow-kit/setup-ai-workflow.svg?label=setup-ai-workflow)](https://www.skills.sh/tarektech/engineering-workflow-kit/setup-ai-workflow)
+[![setup-version-bump installs](https://shieldcn.dev/skills/installs/tarektech/engineering-workflow-kit/setup-version-bump.svg?label=setup-version-bump)](https://www.skills.sh/tarektech/engineering-workflow-kit/setup-version-bump)
+[![latest release](https://img.shields.io/github/v/release/tarektech/engineering-workflow-kit)](https://github.com/tarektech/engineering-workflow-kit/releases)
 
 A set of agent skills that set up engineering workflows in your projects. They work the same way in **Claude Code** and **Cursor**. Install them once, then ask your agent to run the one you need.
 
@@ -20,7 +20,7 @@ A set of agent skills that set up engineering workflows in your projects. They w
 Install the skills once for your user. The quickest way is the [`skills`](https://skills.sh) CLI (needs Node.js):
 
 ```bash
-npx skills add tarektech/ai-workflow-kit -g
+npx skills add tarektech/engineering-workflow-kit -g
 ```
 
 `-g` installs them for your user. Leave it out to install into the current project only. Add `-a cursor` or `-a claude-code` to choose the agent instead of being asked.
@@ -28,25 +28,25 @@ npx skills add tarektech/ai-workflow-kit -g
 The repository can hold more than one skill (each folder in `skills/` is one). When there are several, `npx skills add` asks which to install. To skip the question:
 
 ```bash
-npx skills add tarektech/ai-workflow-kit -g --skill setup-ai-workflow   # only this one
-npx skills add tarektech/ai-workflow-kit -g --skill '*'                 # all of them
-npx skills add tarektech/ai-workflow-kit --list                         # see what is available
+npx skills add tarektech/engineering-workflow-kit -g --skill setup-ai-workflow   # only this one
+npx skills add tarektech/engineering-workflow-kit -g --skill '*'                 # all of them
+npx skills add tarektech/engineering-workflow-kit --list                         # see what is available
 ```
 
 For example, to install only the version-bump skill:
 
 ```bash
-npx skills add tarektech/ai-workflow-kit -g --skill setup-version-bump
+npx skills add tarektech/engineering-workflow-kit -g --skill setup-version-bump
 ```
 
 ### From a clone
 
 ```bash
-git clone https://github.com/tarektech/ai-workflow-kit.git
+git clone https://github.com/tarektech/engineering-workflow-kit.git
 ```
 
 ```bash
-cd ai-workflow-kit && ./install.sh --skill
+cd engineering-workflow-kit && ./install.sh --skill
 ```
 
 This copies every skill in `skills/` to `~/.claude/skills/`, for example `~/.claude/skills/setup-ai-workflow`. Claude Code reads that folder, and Cursor 2.4 or later also discovers skills there. To install somewhere else, pass `--skill-dir`, for example `./install.sh --skill --skill-dir ~/.cursor/skills`.
@@ -64,7 +64,7 @@ To install only some skills, name them, separated by commas. `--list` shows the 
 The installer can download the kit by itself:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/tarektech/ai-workflow-kit/main/install.sh | bash -s -- --skill
+curl -fsSL https://raw.githubusercontent.com/tarektech/engineering-workflow-kit/main/install.sh | bash -s -- --skill
 ```
 
 This installs every skill. Use `--skill=NAME[,NAME...]` to choose. To install the `setup-ai-workflow` templates into the current directory instead, drop `--skill`. Set `AIWK_REF` to a tag (for example `AIWK_REF=v0.1.0`) to pin a version. As with any piped script, read [`install.sh`](install.sh) first.
@@ -85,7 +85,7 @@ npx skills check
 npx skills update -g
 ```
 
-Use `-p` instead of `-g` for a skill installed into the current project. `npx skills` installs from `main`. To stay on a release instead, add a tag, for example `npx skills add tarektech/ai-workflow-kit@v0.1.1 -g`. See [releases](https://github.com/tarektech/ai-workflow-kit/releases) for what changed in each version.
+Use `-p` instead of `-g` for a skill installed into the current project. `npx skills` installs from `main`. To stay on a release instead, add a tag, for example `npx skills add tarektech/engineering-workflow-kit@v0.1.1 -g`. See [releases](https://github.com/tarektech/engineering-workflow-kit/releases) for what changed in each version.
 
 If you installed with `./install.sh --skill` or `curl`, the installer skips the existing skill folder, so remove the skill's folder, for example `~/.claude/skills/setup-ai-workflow` (or the folder under your `--skill-dir`), first and install again. With `--link`, `git pull` in your clone is enough.
 

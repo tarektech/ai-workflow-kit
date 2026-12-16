@@ -13,6 +13,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 - README: reorganized around the kit's skills: one Install section for every skill, then one section per skill, with an installs badge for each.
 
+### Fixed
+- README: links, badges and install commands use the renamed repository `tarektech/engineering-workflow-kit`.
+
 ## [0.1.1] - 2026-12-16
 
 ### Added
