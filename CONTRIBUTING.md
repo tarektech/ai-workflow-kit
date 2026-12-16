@@ -62,6 +62,15 @@ Shell scripts must work with bash 3.2 (the macOS default): no associative arrays
 - For template or skill changes, describe how you tested them (which tool, which prompt, what the agent did).
 - Write commit messages in the imperative mood, for example "Add Windows note to README".
 
+## Releasing
+
+Users of `npx skills` get whatever is on `main`, so keep `main` releasable. To cut a release:
+
+1. Move the `## [Unreleased]` items into a new `## [X.Y.Z] - YYYY-MM-DD` section in `CHANGELOG.md` and update the links at the bottom. Merge that to `main`.
+2. Tag and push: `git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin vX.Y.Z`.
+
+The `Release` workflow runs the checks and publishes the GitHub release with that section as its notes. Use [Semantic Versioning](https://semver.org): patch for fixes and wording, minor for new templates or options, major for renamed or removed skills or a changed template layout.
+
 ## Attribution and third-party content
 
 The workflow is based on the "AI for Software Engineers Guide" by Tech Yehia, credited in the README. Do not add the guide's PDF, copied passages, images, logos or other branding to this repository. Write everything in your own words.
