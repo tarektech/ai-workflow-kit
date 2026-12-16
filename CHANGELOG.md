@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- README: install the `setup-ai-workflow` skill with `npx skills add tarektech/ai-workflow-kit`.
+
 ## [0.1.0] - 2026-10-28
 
 ### Added

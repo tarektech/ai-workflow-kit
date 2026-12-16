@@ -49,7 +49,15 @@ There are two ways to use the kit. Pick one.
 
 ### Option A: let your agent set it up (recommended)
 
-Install the `setup-ai-workflow` skill once for your user:
+Install the `setup-ai-workflow` skill once for your user. The quickest way is the [`skills`](https://skills.sh) CLI (needs Node.js):
+
+```bash
+npx skills add tarektech/ai-workflow-kit -g
+```
+
+`-g` installs it for your user. Leave it out to install into the current project only. Add `-a cursor` or `-a claude-code` to choose the agent instead of being asked.
+
+Or install from a clone:
 
 ```bash
 git clone https://github.com/tarektech/ai-workflow-kit.git
@@ -126,7 +134,7 @@ If a tool does not list them, use the command table ("run plan-task") and update
 | Cursor 2.4+ | `AGENTS.md`; skills via `.agents/skills` or `.claude/skills`, with the command table as fallback |
 | Other agents that read `AGENTS.md` | Rules from `AGENTS.md`; skills via the command table |
 
-The installer needs `bash`. Installing without a clone also needs `curl` and `tar`. It runs on Linux, macOS (including the default bash 3.2) and Git Bash on Windows.
+The installer needs `bash`. Installing without a clone also needs `curl` and `tar`. It runs on Linux, macOS (including the default bash 3.2) and Git Bash on Windows. Installing with `npx skills add` needs Node.js instead; the skill still runs its bundled `scripts/install.sh` with `bash`.
 
 ## Repository layout
 
