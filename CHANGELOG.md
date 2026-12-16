@@ -5,7 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-16
+
 ### Added
+- Release workflow: pushing a `vX.Y.Z` tag runs the checks and publishes a GitHub release with that version's notes from this changelog.
 - README: install the `setup-ai-workflow` skill with `npx skills add tarektech/ai-workflow-kit`.
 
 ## [0.1.0] - 2026-10-28
@@ -21,5 +24,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - The template installer no longer joins its first `.gitignore` entry onto the last line when the existing `.gitignore` has no trailing newline.
 
-[Unreleased]: https://github.com/tarektech/ai-workflow-kit/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/tarektech/ai-workflow-kit/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/tarektech/ai-workflow-kit/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/tarektech/ai-workflow-kit/releases/tag/v0.1.0
