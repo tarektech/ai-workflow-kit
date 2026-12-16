@@ -23,7 +23,7 @@ Install the skills once for your user. The quickest way is the [`skills`](https:
 npx skills add tarektech/ai-workflow-kit -g
 ```
 
-`-g` installs it for your user. Leave it out to install into the current project only. Add `-a cursor` or `-a claude-code` to choose the agent instead of being asked.
+`-g` installs them for your user. Leave it out to install into the current project only. Add `-a cursor` or `-a claude-code` to choose the agent instead of being asked.
 
 The repository can hold more than one skill (each folder in `skills/` is one). When there are several, `npx skills add` asks which to install. To skip the question:
 
@@ -67,11 +67,11 @@ The installer can download the kit by itself:
 curl -fsSL https://raw.githubusercontent.com/tarektech/ai-workflow-kit/main/install.sh | bash -s -- --skill
 ```
 
-This installs every skill. Use `--skill=NAME[,NAME...]` to choose. To install the templates into the current directory instead, drop `--skill`. Set `AIWK_REF` to a tag (for example `AIWK_REF=v0.1.0`) to pin a version. As with any piped script, read [`install.sh`](install.sh) first.
+This installs every skill. Use `--skill=NAME[,NAME...]` to choose. To install the `setup-ai-workflow` templates into the current directory instead, drop `--skill`. Set `AIWK_REF` to a tag (for example `AIWK_REF=v0.1.0`) to pin a version. As with any piped script, read [`install.sh`](install.sh) first.
 
 ### Safe to re-run
 
-The installer never overwrites anything. Files that already exist are listed as skipped, and an existing `.claude/skills` folder is left alone with a warning. If you already have an `AGENTS.md` or `CLAUDE.md`, merge by hand, or let the skill propose a merge for you to approve.
+The installer never overwrites anything. Files that already exist are listed as skipped. When it installs the `setup-ai-workflow` templates, an existing `.claude/skills` folder is left alone with a warning. If you already have an `AGENTS.md` or `CLAUDE.md`, merge by hand, or let `setup-ai-workflow` propose a merge for you to approve.
 
 ### Updating
 
@@ -89,7 +89,7 @@ Use `-p` instead of `-g` for a skill installed into the current project. `npx sk
 
 If you installed with `./install.sh --skill` or `curl`, the installer skips the existing skill folder, so remove the skill's folder, for example `~/.claude/skills/setup-ai-workflow` (or the folder under your `--skill-dir`), first and install again. With `--link`, `git pull` in your clone is enough.
 
-Updating a skill does not change projects you already set up. The files it installed there stay as they are.
+Updating a skill does not change projects you already set up. The files it installed there, for example `AGENTS.md`, `docs/` and `.agents/skills/`, stay as they are.
 
 ## AI-assisted workflow
 
@@ -108,7 +108,7 @@ You write the rules once, in `AGENTS.md` and `docs/`. Every agent reads the same
 
 ### Set it up
 
-With the skill installed, open any project in Claude Code or Cursor and say:
+With the skill installed (see [Install](#install)), open any project in Claude Code or Cursor and say:
 
 > set up the AI workflow
 
