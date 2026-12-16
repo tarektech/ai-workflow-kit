@@ -12,7 +12,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 - README: reorganized around the kit's skills: one Install section for every skill, then one section per skill, with an installs badge for each.
-- Repository renamed from `tarektech/ai-workflow-kit` to `tarektech/engineering-workflow-kit`. Links, badges and install commands in `README.md`, `CONTRIBUTING.md` and `install.sh` use the new name. GitHub redirects the old one.
+- Repository renamed from `tarektech/ai-workflow-kit` to `tarektech/engineering-workflow-kit`. Links, the release badge and install commands in `README.md`, `CONTRIBUTING.md` and `install.sh` use the new name. GitHub redirects the old one.
+
+### Fixed
+- README: the installs badges and their skills.sh links point at `tarektech/ai-workflow-kit` again, where skills.sh keeps the install counts. Under the new name they showed "not found".
 
 ## [0.1.1] - 2026-12-16
 
