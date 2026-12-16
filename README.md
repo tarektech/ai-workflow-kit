@@ -1,7 +1,7 @@
 # ai-workflow-kit
 
-[![setup-ai-workflow installs](https://shieldcn.dev/skills/installs/tarektech/ai-workflow-kit/setup-ai-workflow.svg)](https://www.skills.sh/tarektech/ai-workflow-kit/setup-ai-workflow)
-[![setup-version-bump installs](https://shieldcn.dev/skills/installs/tarektech/ai-workflow-kit/setup-version-bump.svg)](https://www.skills.sh/tarektech/ai-workflow-kit/setup-version-bump)
+[![setup-ai-workflow installs](https://shieldcn.dev/skills/installs/tarektech/ai-workflow-kit/setup-ai-workflow.svg?label=setup-ai-workflow)](https://www.skills.sh/tarektech/ai-workflow-kit/setup-ai-workflow)
+[![setup-version-bump installs](https://shieldcn.dev/skills/installs/tarektech/ai-workflow-kit/setup-version-bump.svg?label=setup-version-bump)](https://www.skills.sh/tarektech/ai-workflow-kit/setup-version-bump)
 [![latest release](https://img.shields.io/github/v/release/tarektech/ai-workflow-kit)](https://github.com/tarektech/ai-workflow-kit/releases)
 
 A set of agent skills that set up engineering workflows in your projects. They work the same way in **Claude Code** and **Cursor**. Install them once, then ask your agent to run the one you need.
