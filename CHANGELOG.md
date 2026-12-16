@@ -10,6 +10,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `install.sh` supports several skills: `--skill` installs every skill in `skills/`, `--skill=NAME[,NAME...]` installs only those, and `--list` shows what is available. README documents picking skills with `npx skills add --skill`.
 - `setup-version-bump` skill: adds semver bump enforcement to a Node project: version scripts (`version:show`, `version:bump`, `version:check`), a pre-push hook, a `version-check` GitHub Actions gate and agent rules. Its copier never overwrites and leaves `package.json` to the agent, with your approval.
 
+### Changed
+- README: reorganized around the kit's skills: one Install section for every skill, then one section per skill, with an installs badge for each.
+
 ## [0.1.1] - 2026-12-16
 
 ### Added
