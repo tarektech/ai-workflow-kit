@@ -6,31 +6,35 @@ set -euo pipefail
 REPO="tarektech/ai-workflow-kit"
 REF="${AIWK_REF:-main}"
 ARCHIVE_URL="${AIWK_ARCHIVE_URL:-https://github.com/$REPO/archive/$REF.tar.gz}"
-SKILL_NAME="setup-ai-workflow"
+SETUP_SKILL="setup-ai-workflow"   # holds the project templates
 
 usage() {
-  cat <<EOF
+  cat <<USAGE
 Usage:
-  install.sh [target-dir]       Add the workflow files to a project (default: current directory)
-  install.sh --skill [options]  Install the $SKILL_NAME skill for your user
+  install.sh [target-dir]             Add the workflow files to a project (default: current directory)
+  install.sh --skill [options]        Install every skill in skills/ for your user
+  install.sh --skill=NAME[,NAME...]   Install only the named skills
+  install.sh --list                   List the skills you can install
 
 Skill options:
-  --skill-dir DIR   Where to install the skill (default: ~/.claude/skills)
+  --skill-dir DIR   Where to install skills (default: ~/.claude/skills)
   --link            Symlink to this clone instead of copying (for contributors)
 
 Existing files are never overwritten; they are listed as skipped.
 
 From GitHub without cloning (downloads $REPO@$REF to a temp dir first):
   curl -fsSL https://raw.githubusercontent.com/$REPO/main/install.sh | bash -s -- --skill
-EOF
+USAGE
 }
 
 die() { echo "Error: $*" >&2; exit 1; }
 
-mode="project"; target=""; link=0; skill_dir="$HOME/.claude/skills"
+mode="project"; target=""; link=0; skill_dir="$HOME/.claude/skills"; only=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --skill)       mode="skill" ;;
+    --skill=*)     mode="skill"; only="${1#*=}"; [ -n "$only" ] || die "--skill= needs a skill name" ;;
+    --list)        mode="list" ;;
     --link)        link=1 ;;
     --skill-dir)   [ $# -ge 2 ] || die "--skill-dir needs a value"; skill_dir="$2"; shift ;;
     --skill-dir=*) skill_dir="${1#*=}" ;;
@@ -52,7 +56,7 @@ kit=""
 src="${BASH_SOURCE[0]:-}"
 if [ -n "$src" ] && [ -f "$src" ]; then
   dir="$(cd "$(dirname "$src")" && pwd)"
-  [ -f "$dir/skills/$SKILL_NAME/SKILL.md" ] && kit="$dir"
+  [ -f "$dir/skills/$SETUP_SKILL/SKILL.md" ] && kit="$dir"
 fi
 if [ -z "$kit" ]; then
   [ "$link" = 0 ] || die "--link needs a local clone of $REPO"
@@ -63,13 +67,31 @@ if [ -z "$kit" ]; then
   echo "Downloading $REPO@$REF ..."
   curl -fsSL "$ARCHIVE_URL" | tar -xzf - -C "$tmp" --strip-components=1 \
     || die "download failed: $ARCHIVE_URL"
-  [ -f "$tmp/skills/$SKILL_NAME/SKILL.md" ] || die "downloaded archive has no skills/$SKILL_NAME"
+  [ -f "$tmp/skills/$SETUP_SKILL/SKILL.md" ] || die "downloaded archive has no skills/$SETUP_SKILL"
   kit="$tmp"
 fi
-SKILL_SRC="$kit/skills/$SKILL_NAME"
+
+# Every folder in skills/ with a SKILL.md is an installable skill
+available=""
+for f in "$kit"/skills/*/SKILL.md; do
+  [ -f "$f" ] || continue
+  available="$available $(basename "$(dirname "$f")")"
+done
+available="${available# }"
+
+if [ "$mode" = "list" ]; then
+  echo "Skills in $REPO:"
+  for name in $available; do
+    desc="$(sed -n 's/^description:[[:space:]]*//p' "$kit/skills/$name/SKILL.md" | head -n 1)"
+    echo "  $name${desc:+  - $desc}"
+  done
+  echo
+  echo "Install all with --skill, or some with --skill=NAME[,NAME...]."
+  exit 0
+fi
 
 if [ "$mode" = "project" ]; then
-  bash "$SKILL_SRC/scripts/install.sh" "${target:-$PWD}"
+  bash "$kit/skills/$SETUP_SKILL/scripts/install.sh" "${target:-$PWD}"
   cat <<EOF
 
 Next: replace the TODOs in AGENTS.md and docs/ with your project's facts.
@@ -79,21 +101,37 @@ EOF
   exit 0
 fi
 
-dest="$skill_dir/$SKILL_NAME"
-if [ -e "$dest" ] || [ -L "$dest" ]; then
-  echo "Skipped: $dest already exists."
-  echo "To upgrade, remove it and run this again."
-  exit 0
+# Pick the skills to install: all of them, or the ones named in --skill=
+selected="$available"
+if [ -n "$only" ]; then
+  selected=""
+  for name in $(echo "$only" | tr ',' ' '); do
+    case " $available " in
+      *" $name "*) case " $selected " in *" $name "*) ;; *) selected="$selected $name" ;; esac ;;
+      *) die "unknown skill: $name (available: $available)" ;;
+    esac
+  done
+  selected="${selected# }"
+  [ -n "$selected" ] || die "--skill= needs a skill name"
 fi
-mkdir -p "$skill_dir"
-if [ "$link" = 1 ]; then
-  ln -s "$SKILL_SRC" "$dest"
-  echo "Linked $dest -> $SKILL_SRC"
-else
-  cp -R "$SKILL_SRC" "$dest"
-  echo "Installed $dest"
-fi
-cat <<EOF
 
-Next: open a project in Claude Code or Cursor and say "set up the AI workflow".
-EOF
+mkdir -p "$skill_dir"
+for name in $selected; do
+  from="$kit/skills/$name"
+  dest="$skill_dir/$name"
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    echo "Skipped: $dest already exists. To upgrade, remove it and run this again."
+  elif [ "$link" = 1 ]; then
+    ln -s "$from" "$dest"
+    echo "Linked $dest -> $from"
+  else
+    cp -R "$from" "$dest"
+    echo "Installed $dest"
+  fi
+done
+
+case " $selected " in
+  *" $SETUP_SKILL "*)
+    echo
+    echo "Next: open a project in Claude Code or Cursor and say \"set up the AI workflow\"." ;;
+esac
